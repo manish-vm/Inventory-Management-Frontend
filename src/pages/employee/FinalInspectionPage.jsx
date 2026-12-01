@@ -95,7 +95,6 @@ const FinalInspectionPage = () => {
       ),
     [lookupData, selectedStageNumber]
   );
-  const isOpenIntakeStage = Number(selectedStageNumber) === 1;
 
   const totalAcceptedDerived = useMemo(() => {
     return deriveSelectedCounts(inspectionValues);
@@ -115,7 +114,7 @@ const FinalInspectionPage = () => {
     Number(totalReworkDerived || 0);
 
   const quantityError =
-    !isOpenIntakeStage && totalEntered > availableCount
+    totalEntered > availableCount
       ? `Accepted + Rejected + Rework counts cannot exceed the available quantity.`
       : totalEntered < 0
         ? `Accepted + Rejected + Rework counts must be zero or more.`
@@ -297,7 +296,7 @@ const FinalInspectionPage = () => {
       return;
     }
 
-    if (!isOpenIntakeStage && totalEntered > availableCount) {
+    if (totalEntered > availableCount) {
       toast.error('Accepted + Rejected + Rework counts cannot exceed the available quantity.');
       return;
     }
@@ -345,7 +344,7 @@ const FinalInspectionPage = () => {
       setCounts({ accepted: 0, rejected: 0, rework: 0 });
       setRemarks('');
       setSelectedInspectionType(null);
-      await loadProduct(product.productName || product.code, { showToast: false });
+      await loadProduct(product.code, { showToast: false });
     } catch (error) {
       toast.error(error.response?.data?.message || error.response?.data?.error || 'Failed to submit final inspection');
     } finally {
@@ -445,7 +444,7 @@ const FinalInspectionPage = () => {
                       onClick={() => {
                         setSearch(item.productName);
                         setDropdownOpen(false);
-                        loadProduct(item.productName);
+                        loadProduct(item.code);
                       }}
                       className="block w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
                     >
@@ -530,7 +529,7 @@ const FinalInspectionPage = () => {
                       }`}>
                         Inspection Done
                       </span>
-                    ) : Number(stage.stageNumber) > 1 && stage.availableCount !== undefined && (
+                    ) : stage.availableCount !== undefined && (
                       <span className={`mt-1 block text-xs ${isSelected ? 'text-emerald-100' : 'text-slate-500'}`}>
                         {Number(stage.availableCount || 0)} available
                       </span>
@@ -540,12 +539,11 @@ const FinalInspectionPage = () => {
               </div>
             </section>
 
-            <InspectionResponseSection
+            {selectedStage?.selectable ? <InspectionResponseSection
               counts={counts}
               setCounts={setCounts}
               derivedTotals={{ accepted: totalAcceptedDerived, rejected: totalRejectedDerived, rework: totalReworkDerived }}
               availableCount={availableCount}
-              unlimitedQuantity={isOpenIntakeStage}
               totalEntered={totalEntered}
               quantityError={quantityError}
               remarks={remarks}
@@ -564,7 +562,11 @@ const FinalInspectionPage = () => {
               onChangeRejection={setRejectionValues}
               onChangeRework={setReworkValues}
               finalStage={true}
-            />
+            /> : (
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                No items are available for final inspection at this stage.
+              </p>
+            )}
           </>
         )}
       </div>

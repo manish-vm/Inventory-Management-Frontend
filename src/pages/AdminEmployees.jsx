@@ -32,8 +32,8 @@ const EmployeeModal = ({ employee, onClose, onSave, roles, personType }) => {
   const stageRoleFor = personType === 'inspector' ? 'inspector' : 'employee';
   const stageRoles = roles.filter((role) => (role.roleFor || 'employee') === stageRoleFor);
   const finalStageRoles = personType === 'inspector'
-    ? []
-    : roles.filter((role) => role.roleFor === 'finalStages');
+    ? roles.filter((role) => role.roleFor === 'inspectorFinalStages')
+    : roles.filter((role) => ['employeeFinalStages', 'finalStages'].includes(role.roleFor));
   const [formData, setFormData] = useState({
     name: employee?.name || '',
     phone: employee?.phone || '',
